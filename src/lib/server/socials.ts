@@ -1,16 +1,7 @@
+import saved from './follower-counts.json' with { type: 'json' }
+
 const UA =
 	'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36'
-
-// ponytail: scrapes public pages, falls back to these when a platform blocks us. Bump them now and then.
-export const FALLBACK_COUNTS = {
-	x: 157,
-	youtube: 4970,
-	instagram: 752,
-	podcast: 55
-}
-
-// ponytail: LinkedIn blocks scraping, update by hand
-const LINKEDIN_FOLLOWERS = 343
 
 export type Episode = {
 	id: string
@@ -56,28 +47,56 @@ const instagram = async () =>
 		/content="([\d.,]+[KkMm]?) Followers/
 	)
 
-const x = async () =>
-	JSON.parse(await get('https://api.fxtwitter.com/travelingtice')).user
-		.followers as number
+const x = async () => {
+	try {
+		const user = JSON.parse(
+			await get('https://api.fxtwitter.com/travelingtice')
+		).user
+		if (Number.isSafeInteger(user?.followers) && user.followers > 0)
+			return user.followers as number
+	} catch {
+		// Try the second provider when the first one is unavailable.
+	}
+	return JSON.parse(await get('https://api.vxtwitter.com/travelingtice'))
+		.followers_count as number
+}
+
+const lookups = {
+	x,
+	youtube: () => youtube('travelingtice'),
+	instagram,
+	podcast: () => youtube('TicesTechTrek'),
+	linkedin: async () =>
+		count(
+			await get('https://www.linkedin.com/in/matthijs-kralt/'),
+			/<meta[^>]+(?:name|property)="(?:og:)?description"[^>]+content="[^"]*?([\d.,]+[KM]?)\s+followers\b/i
+		)
+}
+
+export type Platform = keyof typeof lookups
+export const platforms = Object.keys(lookups) as Platform[]
+
+export async function refreshCounts(keys: Platform[]) {
+	const counts = { ...saved }
+	const failed: Platform[] = []
+	await Promise.all(
+		keys.map(async (key) => {
+			try {
+				const n = await lookups[key]()
+				if (!Number.isSafeInteger(n) || n <= 0) throw new Error('Invalid count')
+				counts[key] = n
+			} catch {
+				failed.push(key)
+			}
+		})
+	)
+	return { counts, failed: failed.sort() }
+}
 
 export async function getFollowerCounts() {
-	const [xCount, youtubeCount, instagramCount, podcastCount] =
-		await Promise.allSettled([
-			x(),
-			youtube('travelingtice'),
-			instagram(),
-			youtube('TicesTechTrek')
-		])
-	const pick = (r: PromiseSettledResult<number>, fallback: number) =>
-		r.status === 'fulfilled' ? r.value : fallback
-
-	return {
-		x: pick(xCount, FALLBACK_COUNTS.x),
-		youtube: pick(youtubeCount, FALLBACK_COUNTS.youtube),
-		instagram: pick(instagramCount, FALLBACK_COUNTS.instagram),
-		podcast: pick(podcastCount, FALLBACK_COUNTS.podcast),
-		linkedin: LINKEDIN_FOLLOWERS
-	}
+	// LinkedIn frequently requires sign-in. Only check it in the scheduled job.
+	return (await refreshCounts(platforms.filter((key) => key !== 'linkedin')))
+		.counts
 }
 
 const PODCAST_FEED =

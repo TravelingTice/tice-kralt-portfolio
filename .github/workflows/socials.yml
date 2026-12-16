@@ -1,0 +1,56 @@
+name: Refresh follower counts
+on:
+  schedule:
+    - cron: '17 1 * * 1' # Monday 08:17 in Jakarta
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: refresh-follower-counts
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node scripts/check-socials.js
+      - id: refresh
+        run: node scripts/refresh-socials.js
+      - name: Save changed counts on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file=src/lib/server/follower-counts.json
+          if git diff --quiet -- "$file"; then exit 0; fi
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/$file" \
+            -f message="Refresh portfolio follower counts" \
+            -f branch=main -f sha="$(git rev-parse "HEAD:$file")" \
+            -f content="$(base64 -w0 "$file")" --jq .commit.html_url
+      - name: Track unavailable counts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAILED: ${{ steps.refresh.outputs.failed }}
+        run: |
+          title="Weekly follower counts need attention"
+          issue=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
+            --jq '.[] | select(.title == "Weekly follower counts need attention") | .number' | head -1)
+          if [[ -z "$FAILED" ]]; then
+            if [[ -n "$issue" ]]; then gh issue close "$issue"; fi
+            exit 0
+          fi
+          body="After three attempts, the weekly refresh kept the last saved counts for **$FAILED**."
+          if [[ -z "$issue" ]]; then
+            gh issue create --title "$title" --body "$body" --assignee "$GITHUB_REPOSITORY_OWNER"
+          else
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/$issue" -f body="$body" --silent
+          fi

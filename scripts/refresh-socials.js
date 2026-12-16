@@ -1,0 +1,23 @@
+import { appendFile, writeFile } from 'node:fs/promises'
+import { setTimeout as sleep } from 'node:timers/promises'
+import { platforms, refreshCounts } from '../src/lib/server/socials.ts'
+
+const { counts, failed } = await refreshCounts(platforms)
+let pending = failed
+for (const delay of [5000, 15000]) {
+	if (!pending.length) break
+	await sleep(delay)
+	const retry = await refreshCounts(pending)
+	for (const key of pending) counts[key] = retry.counts[key]
+	pending = retry.failed
+}
+
+console.log('Counts', counts)
+console.log('Kept previous values for', pending)
+await writeFile(
+	new URL('../src/lib/server/follower-counts.json', import.meta.url),
+	JSON.stringify(counts, null, '\t') + '\n'
+)
+if (process.env.GITHUB_OUTPUT) {
+	await appendFile(process.env.GITHUB_OUTPUT, `failed=${pending.join(', ')}\n`)
+}
