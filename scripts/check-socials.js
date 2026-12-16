@@ -1,4 +1,5 @@
 // Run: node --experimental-strip-types scripts/check-socials.js
+import { linkedinFollowers } from './linkedin.js'
 import assert from 'node:assert'
 import saved from '../src/lib/server/follower-counts.json' with { type: 'json' }
 import {
@@ -36,6 +37,12 @@ try {
 	assert.deepEqual(failed, ['podcast', 'x', 'youtube'])
 	globalThis.fetch = async () => new Response('Sign in', { status: 403 })
 	assert.deepEqual((await refreshCounts(platforms)).counts, saved)
+	await assert.rejects(linkedinFollowers('test'), /403/)
+	globalThis.fetch = async () =>
+		Response.json({ elements: [{ memberFollowersCount: 381 }] })
+	assert.equal(await linkedinFollowers('test'), 381)
+	globalThis.fetch = async () => Response.json({ elements: [] })
+	await assert.rejects(linkedinFollowers('test'), /Invalid/)
 } finally {
 	globalThis.fetch = originalFetch
 }

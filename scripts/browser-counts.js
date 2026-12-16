@@ -17,10 +17,11 @@ export async function browserCounts(pending) {
 				const page = await browser.newPage({ locale: 'en-US' })
 				try {
 					const response = await page.goto(profiles[key], {
-						waitUntil: 'domcontentloaded',
+						waitUntil: 'commit',
 						timeout: 20000
 					})
-					console.log(key, response?.status(), await page.title())
+					console.log(key, response?.status())
+					if (response?.status() === 999) return
 					const header = page
 						.locator(key === 'instagram' ? 'main header' : 'main section')
 						.first()
@@ -46,7 +47,12 @@ export async function browserCounts(pending) {
 					)
 						found[key] = n
 				} catch (error) {
-					console.log(key, 'browser lookup unavailable', error.name)
+					console.log(
+						key,
+						'browser lookup unavailable',
+						error.message.split('\n')[0],
+						new URL(page.url()).pathname
+					)
 				}
 			})
 		)

@@ -26,6 +26,8 @@ jobs:
       - run: node scripts/check-socials.js
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - id: refresh
+        env:
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
         run: node scripts/refresh-socials.js
       - name: Save changed counts on main
         env:

@@ -2,7 +2,20 @@ import { appendFile, writeFile } from 'node:fs/promises'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { platforms, refreshCounts } from '../src/lib/server/socials.ts'
 
-const { counts, failed } = await refreshCounts(platforms)
+import { linkedinFollowers } from './linkedin.js'
+
+let linkedin
+if (process.env.LINKEDIN_ACCESS_TOKEN) {
+	try {
+		linkedin = await linkedinFollowers(process.env.LINKEDIN_ACCESS_TOKEN)
+	} catch (error) {
+		console.warn('LinkedIn API unavailable', error.message)
+	}
+}
+const { counts, failed } = await refreshCounts(
+	platforms.filter((key) => key !== 'linkedin' || !linkedin)
+)
+if (linkedin) counts.linkedin = linkedin
 let pending = failed
 for (const delay of [5000, 15000]) {
 	if (!pending.length) break
