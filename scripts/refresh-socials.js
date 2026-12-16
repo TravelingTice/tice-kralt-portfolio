@@ -12,6 +12,17 @@ for (const delay of [5000, 15000]) {
 	pending = retry.failed
 }
 
+if (pending.some((key) => ['instagram', 'linkedin'].includes(key))) {
+	try {
+		const { browserCounts } = await import('./browser-counts.js')
+		const recovered = await browserCounts(pending)
+		Object.assign(counts, recovered)
+		pending = pending.filter((key) => !Object.hasOwn(recovered, key))
+	} catch (error) {
+		console.warn('Browser unavailable', error.message)
+	}
+}
+
 console.log('Counts', counts)
 console.log('Kept previous values for', pending)
 await writeFile(

@@ -24,6 +24,7 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: node scripts/check-socials.js
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - id: refresh
         run: node scripts/refresh-socials.js
       - name: Save changed counts on main
