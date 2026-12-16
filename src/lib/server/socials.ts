@@ -3,14 +3,14 @@ const UA =
 
 // ponytail: scrapes public pages, falls back to these when a platform blocks us. Bump them now and then.
 export const FALLBACK_COUNTS = {
-	x: 136,
-	youtube: 4980,
-	instagram: 750,
-	podcast: 54
+	x: 157,
+	youtube: 4970,
+	instagram: 752,
+	podcast: 55
 }
 
 // ponytail: LinkedIn blocks scraping, update by hand
-const LINKEDIN_CONNECTIONS = 340
+const LINKEDIN_FOLLOWERS = 343
 
 export type Episode = {
 	id: string
@@ -76,7 +76,7 @@ export async function getFollowerCounts() {
 		youtube: pick(youtubeCount, FALLBACK_COUNTS.youtube),
 		instagram: pick(instagramCount, FALLBACK_COUNTS.instagram),
 		podcast: pick(podcastCount, FALLBACK_COUNTS.podcast),
-		linkedin: LINKEDIN_CONNECTIONS
+		linkedin: LINKEDIN_FOLLOWERS
 	}
 }
 
