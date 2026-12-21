@@ -1,7 +1,13 @@
 <script lang="ts">
+	import { track } from '$lib/analytics'
 	import SEO from '$lib/components/SEO.svelte'
 	import { enhance } from '$app/forms'
 
+	let started = false
+	function start() {
+		if (!started) track('form_start', 'Contact')
+		started = true
+	}
 	let { form } = $props()
 </script>
 
@@ -19,7 +25,19 @@
 		possible.
 	</p>
 
-	<form method="POST" use:enhance class="space-y-6">
+	<form
+		method="POST"
+		oninput={start}
+		use:enhance={() =>
+			async ({ result, update }) => {
+				if (result.type === 'success' && result.data?.success)
+					track('generate_lead', 'Contact')
+				else if (result.type === 'failure' || result.type === 'error')
+					track('contact_error', String(result.status))
+				await update()
+			}}
+		class="space-y-6"
+	>
 		{#if form?.success}
 			<div class="mb-6 rounded-md bg-green-500/10 p-4">
 				<div class="flex">

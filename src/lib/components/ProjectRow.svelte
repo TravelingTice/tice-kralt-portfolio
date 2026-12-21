@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { track } from '$lib/analytics'
 	import type { Project } from '$lib/projects'
 	import type { Mrr } from '$lib/server/stripe'
 	import ProjectModal from './ProjectModal.svelte'
@@ -28,7 +29,10 @@
 </script>
 
 <button
-	onclick={() => (isModalOpen = true)}
+	onclick={() => {
+		isModalOpen = true
+		track('project_open', title)
+	}}
 	class="group hover:bg-surface -mx-3 flex w-[calc(100%+1.5rem)] items-center gap-4 rounded-xl px-3 py-3 text-left transition-colors"
 >
 	<img

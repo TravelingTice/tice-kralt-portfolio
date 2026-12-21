@@ -1,5 +1,31 @@
 <script lang="ts">
+	import { onMount } from 'svelte'
+	import { afterNavigate } from '$app/navigation'
+	import {
+		track,
+		chooseAnalytics,
+		preference,
+		startAnalytics,
+		pageView
+	} from '$lib/analytics'
 	import BrandIcon from '$lib/components/BrandIcon.svelte'
+
+	let available = $state(false)
+	let asking = $state(false)
+	onMount(() => {
+		available = location.origin === 'https://ticekralt.com'
+		if (!available) return
+		const choice = preference()
+		asking = !choice
+		if (choice === 'yes') startAnalytics()
+	})
+	afterNavigate(({ from, to }) => {
+		if (from && from.url.pathname !== to?.url.pathname) pageView()
+	})
+	function decide(allow: boolean) {
+		asking = false
+		chooseAnalytics(allow)
+	}
 
 	const links = [
 		{ name: 'x', label: 'X', href: 'https://x.com/travelingtice' },
@@ -51,11 +77,18 @@
 					data-sveltekit-reload
 					class="hover:text-ink transition-colors">Sitemap</a
 				>
+				{#if available}
+					&middot; <button
+						class="hover:text-ink"
+						onclick={() => (asking = true)}>Cookies</button
+					>
+				{/if}
 			</p>
 			<div class="flex gap-4">
 				{#each links as link (link.name)}
 					<a
 						href={link.href}
+						onclick={() => track('social_click', link.label)}
 						target="_blank"
 						rel="noopener noreferrer"
 						class="hover:text-ink transition-colors"
@@ -66,3 +99,21 @@
 		</div>
 	</div>
 </footer>
+
+{#if asking}
+	<aside
+		aria-label="Analytics cookies"
+		class="border-line bg-surface text-ink fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-xl flex-wrap items-center gap-3 rounded-xl border p-4 text-sm shadow-xl"
+	>
+		<p class="min-w-52 flex-1">
+			Allow Google Analytics cookies to measure visits and see which projects
+			people explore?
+		</p>
+		{#each ['Decline', 'Allow'] as choice (choice)}
+			<button
+				class="border-muted hover:bg-ink hover:text-paper rounded-full border px-4 py-2"
+				onclick={() => decide(choice === 'Allow')}>{choice}</button
+			>
+		{/each}
+	</aside>
+{/if}

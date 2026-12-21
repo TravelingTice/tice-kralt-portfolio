@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { track } from '$lib/analytics'
 	import BrandIcon from '$lib/components/BrandIcon.svelte'
 	import ProjectRow from '$lib/components/ProjectRow.svelte'
 	import SEO from '$lib/components/SEO.svelte'
@@ -46,6 +47,7 @@
 	)
 
 	function sortBy(key: SortKey) {
+		track('project_sort', key)
 		if (sortKey === key) sortDesc = !sortDesc
 		else {
 			sortKey = key
@@ -120,6 +122,7 @@
 				<li>
 					<a
 						href={social.href}
+						onclick={() => track('social_click', social.label)}
 						target="_blank"
 						rel="noopener noreferrer"
 						class="text-muted hover:text-ink flex items-center gap-2 transition-colors"
@@ -170,7 +173,10 @@
 		</ul>
 		{#if !showAllProjects}
 			<button
-				onclick={() => (showAllProjects = true)}
+				onclick={() => {
+					showAllProjects = true
+					track('projects_expand')
+				}}
 				class="text-muted hover:text-ink mt-4 text-sm transition-colors"
 			>
 				Show all {projects.length} &darr;
@@ -191,6 +197,7 @@
 			<div class="text-faint flex items-center gap-4 text-xs">
 				<a
 					href="https://www.youtube.com/@TicesTechTrek"
+					onclick={() => track('podcast_click', 'YouTube')}
 					target="_blank"
 					rel="noopener noreferrer"
 					class="hover:text-ink flex items-center gap-1.5 transition-colors"
@@ -202,6 +209,7 @@
 				</a>
 				<a
 					href="https://open.spotify.com/show/1XNO8yjHVI8NXfywgEnMMy"
+					onclick={() => track('podcast_click', 'Spotify')}
 					target="_blank"
 					rel="noopener noreferrer"
 					class="hover:text-ink transition-colors"
@@ -226,7 +234,10 @@
 						></iframe>
 					{:else}
 						<button
-							onclick={() => (playingLatest = true)}
+							onclick={() => {
+								playingLatest = true
+								track('podcast_play_click', latest.id)
+							}}
 							class="group absolute inset-0 h-full w-full"
 							aria-label="Play {latest.title}"
 						>
@@ -259,6 +270,7 @@
 				</p>
 				<a
 					href="https://www.youtube.com/watch?v={latest.id}"
+					onclick={() => track('episode_click', latest.id)}
 					target="_blank"
 					rel="noopener noreferrer"
 					class="text-ink hover:text-ink/80 text-xl tracking-tight transition-colors"
@@ -271,6 +283,7 @@
 					<li>
 						<a
 							href="https://www.youtube.com/watch?v={episode.id}"
+							onclick={() => track('episode_click', episode.id)}
 							target="_blank"
 							rel="noopener noreferrer"
 							class="group hover:bg-surface -mx-3 grid grid-cols-[112px_1fr] items-center gap-4 rounded-xl p-3 transition-colors sm:grid-cols-[148px_1fr] sm:gap-5"
@@ -303,7 +316,10 @@
 			</ul>
 			{#if !showAllEpisodes && olderEpisodes.length > episodes.length}
 				<button
-					onclick={() => (showAllEpisodes = true)}
+					onclick={() => {
+						showAllEpisodes = true
+						track('episodes_expand')
+					}}
 					class="text-muted hover:text-ink mt-6 text-sm transition-colors"
 				>
 					Show all {data.episodes.length} episodes &darr;
@@ -323,6 +339,7 @@
 			<span class="text-ink">TravelingTice</span>.
 			<a
 				href="https://www.youtube.com/@TravelingTice"
+				onclick={() => track('travel_click', 'YouTube')}
 				target="_blank"
 				rel="noopener noreferrer"
 				class="hover:text-ink decoration-line ml-1 whitespace-nowrap underline underline-offset-4 transition-colors"
@@ -331,6 +348,7 @@
 			&middot;
 			<a
 				href="https://travelingtice.com"
+				onclick={() => track('travel_click', 'Website')}
 				target="_blank"
 				rel="noopener noreferrer"
 				class="hover:text-ink decoration-line whitespace-nowrap underline underline-offset-4 transition-colors"

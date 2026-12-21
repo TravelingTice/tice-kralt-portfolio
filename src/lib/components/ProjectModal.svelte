@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { track } from '$lib/analytics'
 	import { ExternalLinkIcon } from 'svelte-feather-icons'
 	import ImageCarousel from './ImageCarousel.svelte'
 	import Modal from './Modal.svelte'
@@ -41,6 +42,7 @@
 		<div class="mt-6 flex justify-center">
 			<a
 				href={url}
+				onclick={() => track('project_click', title)}
 				target="_blank"
 				rel="noopener noreferrer"
 				class="bg-ink text-paper inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors hover:bg-white"

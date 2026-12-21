@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { track } from '$lib/analytics'
 	import SEO from '$lib/components/SEO.svelte'
 	import ValueModal from './ValueModal.svelte'
 	import { categories, type Category, type Value } from './values'
@@ -128,7 +129,7 @@
 	</p>
 
 	<div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-		{#each categories as category, categoryIndex}
+		{#each categories as category, categoryIndex (category)}
 			<div
 				class="flex flex-col rounded-lg border {classesMap[category.color]
 					.border} {classesMap[category.color]
@@ -138,11 +139,14 @@
 					{category.name}
 				</h2>
 				<ul class="flex-grow space-y-3">
-					{#each category.values as value, valueIndex}
+					{#each category.values as value, valueIndex (value)}
 						<li class="flex items-start">
 							<button
 								class="flex items-start text-left hover:opacity-80"
-								onclick={() => openValueModal(categoryIndex, valueIndex)}
+								onclick={() => {
+									openValueModal(categoryIndex, valueIndex)
+									track('value_open', value.text.slice(0, 100))
+								}}
 							>
 								<span class="mr-2 {classesMap[category.color].bullet}">•</span>
 								<span>{value.text}</span>
