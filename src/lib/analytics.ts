@@ -55,19 +55,17 @@ export function startAnalytics() {
 	})
 	gtag('js', new Date())
 	gtag('config', measurementId, {
-		send_page_view: false,
+		...pageDetails(),
 		allow_google_signals: false,
 		allow_ad_personalization_signals: false
 	})
-	pageView()
 	const script = document.createElement('script')
 	script.async = true
 	script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId
 	document.head.append(script)
 }
 
-export function pageView() {
-	if (!enabled) return
+function pageDetails() {
 	const url = new URL(location.origin + location.pathname)
 	for (const [name, value] of new URLSearchParams(location.search)) {
 		if (
@@ -76,7 +74,13 @@ export function pageView() {
 		)
 			url.searchParams.set(name, value)
 	}
-	gtag('set', { page_location: url.href, page_title: document.title })
+	return { page_location: url.href, page_title: document.title }
+}
+
+// Config sends the initial view. Only send explicit views for route changes.
+export function pageView() {
+	if (!enabled) return
+	gtag('set', pageDetails())
 	gtag('event', 'page_view')
 }
 
