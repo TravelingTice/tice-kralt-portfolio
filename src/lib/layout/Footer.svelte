@@ -1,30 +1,15 @@
 <script lang="ts">
 	import { onMount } from 'svelte'
 	import { afterNavigate } from '$app/navigation'
-	import {
-		track,
-		chooseAnalytics,
-		preference,
-		startAnalytics,
-		pageView
-	} from '$lib/analytics'
+	import { track, preference, startAnalytics, pageView } from '$lib/analytics'
 	import BrandIcon from '$lib/components/BrandIcon.svelte'
 
-	let available = $state(false)
-	let analyticsEnabled = $state(false)
 	onMount(() => {
-		available = location.origin === 'https://ticekralt.com'
-		if (!available) return
-		analyticsEnabled = preference() !== 'no'
-		if (analyticsEnabled) startAnalytics()
+		if (preference() !== 'no') startAnalytics()
 	})
 	afterNavigate(({ from, to }) => {
 		if (from && from.url.pathname !== to?.url.pathname) pageView()
 	})
-	function toggleAnalytics() {
-		analyticsEnabled = !analyticsEnabled
-		chooseAnalytics(analyticsEnabled)
-	}
 
 	const links = [
 		{ name: 'x', label: 'X', href: 'https://x.com/travelingtice' },
@@ -76,14 +61,6 @@
 					data-sveltekit-reload
 					class="hover:text-ink transition-colors">Sitemap</a
 				>
-				{#if available}
-					&middot; <button
-						class="hover:text-ink"
-						aria-pressed={analyticsEnabled}
-						onclick={toggleAnalytics}
-						>Analytics {analyticsEnabled ? 'on' : 'off'}</button
-					>
-				{/if}
 			</p>
 			<div class="flex gap-4">
 				{#each links as link (link.name)}
