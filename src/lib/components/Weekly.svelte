@@ -44,15 +44,10 @@
 		great way to start the weekend!
 	</p>
 	{#if status === 'sent'}
-		<div class="mt-5" role="status">
-			<p class="text-ink">
-				Check your inbox and reply <strong class="text-accent">YES</strong> to confirm.
-			</p>
-			<button
-				class="text-muted hover:text-ink mt-2 cursor-pointer text-sm underline"
-				onclick={() => (status = 'idle')}>Use a different email</button
-			>
-		</div>
+		<p class="text-ink mt-5" role="status">
+			Thank you so much for subscribing!! Please check your inbox and reply to
+			the welcome email, then you are in!
+		</p>
 	{:else}
 		<form
 			class="mt-5 flex flex-wrap gap-2"
