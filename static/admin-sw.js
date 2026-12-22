@@ -27,7 +27,7 @@ self.addEventListener('push', (event) => {
 				body: test
 					? 'Signup alerts are working on this device.'
 					: 'Someone signed up and is awaiting confirmation.',
-				icon: '/admin/icon-192.png'
+				icon: '/admin/icon-192.png?v=2'
 			}
 		)
 	)

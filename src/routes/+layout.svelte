@@ -11,8 +11,12 @@
 
 <svelte:head>
 	{#if admin}
-		<link rel="manifest" href="/admin/manifest.webmanifest" />
-		<link rel="apple-touch-icon" sizes="180x180" href="/admin/icon-180.png" />
+		<link rel="manifest" href="/admin/manifest.webmanifest?v=2" />
+		<link
+			rel="apple-touch-icon"
+			sizes="180x180"
+			href="/admin/icon-180.png?v=2"
+		/>
 	{:else}
 		<link rel="manifest" href="/manifest.json" />
 		<link rel="apple-touch-icon" sizes="57x57" href="/apple-icon-57x57.png" />
