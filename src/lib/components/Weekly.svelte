@@ -45,7 +45,7 @@
 	</p>
 	{#if status === 'sent'}
 		<p class="text-ink mt-5" role="status">
-			Thank you so much for subscribing!! Please check your inbox and reply to
+			Thank you so much for subscribing! Please check your inbox and reply to
 			the welcome email, then you are in!
 		</p>
 	{:else}
