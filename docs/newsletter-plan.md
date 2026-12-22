@@ -40,7 +40,7 @@ Publishing runs on demand. No recurring automatic send is enabled. The CLI must 
 
 ## Operations
 
-AWS uses the tice-weekly CloudFormation stack in Frankfurt. Generate the template with node newsletter/stack.mjs. Update that stack with CAPABILITY_IAM, preserving SignupKey, ReplyKey, Owner, ReadKey and OneClickUrl. OneClickUrl is the stack Endpoint output including its trailing slash. The stack retains the DynamoDB table. The verified SES domain, DNS, Cloudflare routing and Vercel variables are managed separately.
+AWS uses the tice-weekly CloudFormation stack in Frankfurt. Generate the template with node newsletter/stack.mjs. Update that stack with CAPABILITY_IAM, preserving SignupKey, ReplyKey, Owner, ReadKey, PushKey and OneClickUrl. OneClickUrl is the stack Endpoint output including its trailing slash. The stack retains the DynamoDB table. The verified SES domain, DNS, Cloudflare routing and Vercel variables are managed separately.
 
 Run npm ci in newsletter/replies, then npx wrangler deploy from that directory to update the Worker. Preserve ENDPOINT, DESTINATION and REPLY_KEY secrets. If forwarding breaks, change the existing info rule back to direct forwarding to its verified destination immediately. Do not remove the root MX records. Check Lambda error logs in CloudWatch and the activity log in Cloudflare Email Routing.
 
@@ -63,3 +63,11 @@ The Website tab reads property 571238250 (Tice Kralt - Portfolio) with the Googl
 The service account portfolio-analytics@tice-kralt-admin.iam.gserviceaccount.com needs only GA4 Viewer on this property. Never grant project admin rights. Vercel production uses GA4_PROPERTY_ID, GA4_CLIENT_EMAIL and GA4_PRIVATE_KEY (the base64 encoding of a PEM private key). Keep the key server-side. Local development works without GA4 credentials, with the Website tab unavailable.
 
 Rotate the signing certificate before **22 December 2027**. Upload the replacement public certificate in Google Cloud, replace the private key in Vercel, redeploy and verify the Website tab before removing the old key. If access fails, check key expiry, the property-level Viewer role and Data API enablement in the tice-kralt-admin project. Avoid logging authentication errors verbatim because they can include credentials.
+
+## Signup alerts
+
+Open /admin on your device, sign in, tap the bell, choose Enable alerts and allow notifications. On iPhone or iPad, first use Safari’s Share → Add to Home Screen and open the installed app. Send test checks delivery. Alerts continue after sign-out. Use Turn off on each device to stop them.
+
+A first successful welcome send triggers a best-effort Web Push from Vercel. Resends and YES replies stay quiet. No address appears in the notification. Opening it takes you to the protected dashboard. Pending records expire after 30 days, so a later signup can count as new again.
+
+Keep the VAPID pair PUSH_PUBLIC_KEY and PUSH_PRIVATE_KEY stable in Vercel. NEWSLETTER_PUSH_KEY must match the separate CloudFormation PushKey. The Lambda /push route stores device subscriptions under the push partition in DynamoDB. Treat the endpoints as private. Expired endpoints are removed on a 404 or 410 response.

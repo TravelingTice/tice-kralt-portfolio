@@ -147,6 +147,34 @@ Tice Kralt
 		{ ':id': MessageId, ':token': token },
 		'token=:token'
 	)
+	// Only signal a first successful welcome, never a resend.
+	return !old?.welcome
+}
+
+async function pushDevices({ action, subscription }) {
+	if (action === 'list') {
+		const devices = []
+		for await (const row of rows('push')) {
+			if (row.subscription) devices.push(row.subscription)
+		}
+		return {
+			statusCode: 200,
+			headers: {
+				'content-type': 'application/json',
+				'cache-control': 'no-store'
+			},
+			body: JSON.stringify(devices)
+		}
+	}
+	if (typeof subscription?.endpoint !== 'string') return { statusCode: 400 }
+	const key = {
+		pk: 'push',
+		sk: createHash('sha256').update(subscription.endpoint).digest('hex')
+	}
+	if (action === 'save') await put({ ...key, subscription })
+	else if (action === 'remove') await put({ ...key, expires: now() + 3600 })
+	else return { statusCode: 400 }
+	return { statusCode: 204 }
 }
 async function confirm({ email, id }) {
 	const key = reader(email === OWNER ? inbox : email)
@@ -286,6 +314,12 @@ exports.handler = async (event) => {
 		}
 		const data = JSON.parse(event.body || '{}')
 		if (
+			path === '/push' &&
+			process.env.PUSH_KEY &&
+			event.headers.authorization === process.env.PUSH_KEY
+		)
+			return await pushDevices(data)
+		if (
 			path === '/dashboard' &&
 			process.env.READ_KEY &&
 			event.headers.authorization === process.env.READ_KEY
@@ -302,7 +336,8 @@ exports.handler = async (event) => {
 				!/^[A-Za-z0-9._%+~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(data.email)
 			)
 				return { statusCode: 400 }
-			await signup(data.email.toLowerCase(), data.ip)
+			if (await signup(data.email.toLowerCase(), data.ip))
+				return { ...ok, headers: { 'x-new-signup': '1' } }
 		} else if (
 			path === '/reply' &&
 			REPLY &&

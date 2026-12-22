@@ -23,6 +23,7 @@
 		"@sveltejs/kit": "^2.16.0",
 		"@sveltejs/vite-plugin-svelte": "^5.0.0",
 		"@tailwindcss/vite": "^4.0.15",
+		"@types/web-push": "^3.6.4",
 		"eslint": "^9.18.0",
 		"eslint-config-prettier": "^10.0.1",
 		"eslint-plugin-svelte": "^3.0.0",
@@ -42,10 +43,12 @@
 	"dependencies": {
 		"@resvg/resvg-js": "^2.6.2",
 		"@types/three": "^0.174.0",
+		"@vercel/functions": "^4.0.7",
 		"google-auth-library": "^10.9.1",
 		"postmark": "^4.0.5",
 		"satori": "^0.63.2",
 		"satori-html": "^0.3.2",
-		"three": "^0.174.0"
+		"three": "^0.174.0",
+		"web-push": "^4.0.0"
 	}
 }

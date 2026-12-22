@@ -17,3 +17,41 @@ self.addEventListener('fetch', (event) => {
 		)
 	)
 })
+
+self.addEventListener('push', (event) => {
+	const test = event.data?.json()?.test === true
+	event.waitUntil(
+		self.registration.showNotification(
+			test ? 'Tice Admin test' : 'New newsletter signup',
+			{
+				body: test
+					? 'Signup alerts are working on this device.'
+					: 'Someone signed up and is awaiting confirmation.',
+				icon: '/admin/icon-192.png'
+			}
+		)
+	)
+})
+
+self.addEventListener('notificationclick', (event) => {
+	event.notification.close()
+	event.waitUntil(
+		(async () => {
+			const windows = await self.clients.matchAll({
+				type: 'window',
+				includeUncontrolled: true
+			})
+			const admin = windows.find(
+				(client) => new URL(client.url).pathname === '/admin'
+			)
+			if (!admin) return self.clients.openWindow('/admin')
+			await admin.focus()
+			admin.postMessage('signup')
+		})()
+	)
+})
+
+self.addEventListener('install', (event) => event.waitUntil(self.skipWaiting()))
+self.addEventListener('activate', (event) =>
+	event.waitUntil(self.clients.claim())
+)

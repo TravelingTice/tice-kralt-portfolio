@@ -1,3 +1,5 @@
+import { waitUntil } from '@vercel/functions'
+import { notifySignup } from '$lib/server/push'
 import { env } from '$env/dynamic/private'
 import type { RequestHandler } from './$types'
 
@@ -22,6 +24,8 @@ export const POST: RequestHandler = async ({
 		},
 		body: JSON.stringify({ email, ip: getClientAddress() })
 	})
+	if (response.ok && response.headers.get('x-new-signup') === '1')
+		waitUntil(notifySignup())
 	return new Response(null, {
 		status: response.ok ? 204 : response.status === 400 ? 400 : 503
 	})

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Alerts from './Alerts.svelte'
 	import Traffic from './Traffic.svelte'
 	import { onMount } from 'svelte'
 	import { invalidateAll } from '$app/navigation'
@@ -66,7 +67,10 @@
 		}
 	}
 	onMount(() => {
-		if ('serviceWorker' in navigator && location.protocol === 'https:')
+		if (
+			'serviceWorker' in navigator &&
+			(location.protocol === 'https:' || window.isSecureContext)
+		)
 			navigator.serviceWorker
 				.register('/admin-sw.js', { scope: '/admin' })
 				.catch(() => {})
@@ -75,7 +79,21 @@
 				void refresh()
 		}
 		document.addEventListener('visibilitychange', resume)
-		return () => document.removeEventListener('visibilitychange', resume)
+		function onPush(event: MessageEvent) {
+			if (event.data === 'signup') {
+				view = 'Newsletter'
+				query = ''
+				phase = 'all'
+				page = 1
+				void refresh()
+				window.scrollTo(0, 0)
+			}
+		}
+		navigator.serviceWorker?.addEventListener('message', onPush)
+		return () => {
+			document.removeEventListener('visibilitychange', resume)
+			navigator.serviceWorker?.removeEventListener('message', onPush)
+		}
 	})
 </script>
 
@@ -126,7 +144,9 @@
 	</main>
 {:else}
 	<main class="mx-auto w-full max-w-3xl px-5 pb-16 sm:px-8">
-		<header class="border-line flex items-center justify-between border-b py-4">
+		<header
+			class="border-line relative flex items-center justify-between border-b py-4"
+		>
 			<div class="flex items-center gap-3">
 				<span class="font-display text-2xl font-bold tracking-tighter"
 					>Tice<span class="text-accent">.</span></span
@@ -136,6 +156,7 @@
 				>
 			</div>
 			<div class="flex gap-1">
+				{#if data.pushKey}<Alerts publicKey={data.pushKey} />{/if}
 				<button
 					class="tool"
 					aria-label="Refresh data"
