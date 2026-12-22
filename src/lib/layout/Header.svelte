@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Wordmark from './Wordmark.svelte'
 	import { afterNavigate } from '$app/navigation'
 	import { onMount } from 'svelte'
 	import { MailIcon, MenuIcon, MicIcon, XIcon } from 'svelte-feather-icons'
@@ -49,7 +50,7 @@
 	<div
 		class="mx-auto flex h-14 w-full max-w-2xl items-center justify-between px-5"
 	>
-		<a href="/" class="font-heading text-[15px] tracking-tight">Tice Kralt</a>
+		<a href="/" class="flex"><Wordmark /></a>
 		<nav bind:this={nav} aria-label="Main">
 			<button
 				bind:this={toggle}

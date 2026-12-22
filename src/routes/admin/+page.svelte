@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Plexus from '$lib/components/Plexus.svelte'
+	import Wordmark from '$lib/layout/Wordmark.svelte'
 	import Alerts from './Alerts.svelte'
 	import Traffic from './Traffic.svelte'
 	import { onMount } from 'svelte'
@@ -109,9 +110,7 @@
 	<Plexus />
 	<main class="grid min-h-dvh place-items-center px-6 py-10">
 		<form method="POST" action="?/login" class="w-full max-w-sm">
-			<div class="font-display text-5xl font-bold tracking-tighter">
-				Tice<span class="text-accent">.</span>
-			</div>
+			<Wordmark />
 			<h1 class="mt-8 text-2xl">Sign in to Tice Kralt Admin</h1>
 			<label class="text-muted mt-8 block text-sm" for="password"
 				>Password</label
@@ -147,10 +146,9 @@
 			class="border-line relative flex items-center justify-between border-b py-4"
 		>
 			<div class="flex items-center gap-3">
-				<span class="font-display text-2xl font-bold tracking-tighter"
-					>Tice<span class="text-accent">.</span></span
-				><span
-					class="text-muted border-line border-l pl-3 font-mono text-xs tracking-widest"
+				<Wordmark />
+				<span
+					class="text-muted border-line border-l pl-3 font-mono text-xs tracking-widest max-[340px]:hidden"
 					>ADMIN</span
 				>
 			</div>
