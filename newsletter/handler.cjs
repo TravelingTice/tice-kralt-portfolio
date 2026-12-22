@@ -118,15 +118,27 @@ async function signup(email, ip) {
 		old ? 'phase=:previous AND token=:old' : 'attribute_not_exists(pk)',
 		old ? { ':previous': old.phase, ':old': old.token } : undefined
 	)
-	const text =
-		'Hey, it’s Tice!\n\nReply YES to this email to join Tice Weekly. Every week I’ll share what I shipped, what worked and what I’m still figuring out as a solo founder.\n\nIf you didn’t sign up at ticekralt.com, just ignore this email.\n\n— Tice'
+	const text = `Dear subscriber,
+
+Thank you so much for subscribing to my newsletter! Look forward to seeing you every Saturday morning, the favorite part of my week, with the latest tidbits from my life in online startups and tech.
+
+There is one more step needed before you are subscribed, though, and that is replying with "YES" to this email. I do this to help ensure that future emails do not land in spam!
+
+You can also reply to this email with any questions, as well as if you'd like to unsubscribe.
+
+Thanks for being here!
+
+Kind regards,
+
+Tice Kralt
+@travelingtice`
 	const { MessageId } = await send(
 		email,
 		'welcome',
-		'Reply YES to join Tice Weekly',
+		"One last step before you are subscribed to Tice's newsletter!",
 		text,
 		'<div style="font:17px/1.65 Arial,sans-serif;max-width:560px;margin:auto">' +
-			text.replaceAll('\n', '<br>').replace('Reply YES', '<b>Reply YES</b>') +
+			text.replaceAll('\n', '<br>').replace('YES', '<strong>YES</strong>') +
 			'</div>'
 	)
 	await update(
