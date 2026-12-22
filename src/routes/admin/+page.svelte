@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Plexus from '$lib/components/Plexus.svelte'
 	import Alerts from './Alerts.svelte'
 	import Traffic from './Traffic.svelte'
 	import { onMount } from 'svelte'
@@ -105,10 +106,8 @@
 </svelte:head>
 
 {#if !data.loggedIn}
-	<main
-		class="grid min-h-dvh place-items-center px-6 py-10"
-		style="background:radial-gradient(ellipse at 50% 12%,#112130,transparent 58%)"
-	>
+	<Plexus />
+	<main class="grid min-h-dvh place-items-center px-6 py-10">
 		<form method="POST" action="?/login" class="w-full max-w-sm">
 			<div class="font-display text-5xl font-bold tracking-tighter">
 				Tice<span class="text-accent">.</span>
