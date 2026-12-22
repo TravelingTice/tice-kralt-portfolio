@@ -203,6 +203,49 @@ async function stats(issue) {
 			: null
 	return result
 }
+// The dashboard key only exposes audience fields and aggregate metrics.
+async function dashboard(data) {
+	if (data.action === 'attempt') {
+		const bucket = Math.floor(now() / 900)
+		const count = await update(
+			{
+				pk: 'limit',
+				sk:
+					'login:' +
+					bucket +
+					':' +
+					createHash('sha256').update(data.ip).digest('hex')
+			},
+			'SET expires=:ttl ADD hits :one',
+			{ ':ttl': now() + 1800, ':one': 1 }
+		)
+		return { statusCode: count.Attributes.hits <= 10 ? 204 : 429 }
+	}
+	const readers = []
+	for await (const {
+		sk,
+		phase,
+		requested,
+		confirmed,
+		stopped,
+		expires
+	} of rows('reader')) {
+		if (phase === 'pending' && expires <= now()) continue
+		readers.push({ email: sk, phase, requested, confirmed, stopped })
+	}
+	return {
+		statusCode: 200,
+		headers: {
+			'content-type': 'application/json',
+			'cache-control': 'private, no-store'
+		},
+		body: JSON.stringify({
+			readers,
+			welcome: await stats('welcome'),
+			asOf: Date.now()
+		})
+	}
+}
 async function unsubscribe(token) {
 	const link = await get({ pk: 'stop', sk: token })
 	if (link)
@@ -242,6 +285,12 @@ exports.handler = async (event) => {
 			return ok
 		}
 		const data = JSON.parse(event.body || '{}')
+		if (
+			path === '/dashboard' &&
+			process.env.READ_KEY &&
+			event.headers.authorization === process.env.READ_KEY
+		)
+			return await dashboard(data)
 		if (
 			path === '/signup' &&
 			SIGNUP &&

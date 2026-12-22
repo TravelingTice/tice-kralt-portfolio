@@ -124,6 +124,7 @@ add('Api', 'Lambda::Function', {
 			SIGNUP: ref('SignupKey'),
 			REPLY: ref('ReplyKey'),
 			OWNER: ref('Owner'),
+			READ_KEY: ref('ReadKey'),
 			ONE_CLICK: { Ref: 'OneClickUrl' }
 		}
 	},
@@ -160,7 +161,7 @@ console.log(
 		Parameters: {
 			OneClickUrl: { Type: 'String', Default: '' },
 			...Object.fromEntries(
-				['SignupKey', 'ReplyKey', 'Owner'].map((k) => [
+				['SignupKey', 'ReplyKey', 'Owner', 'ReadKey'].map((k) => [
 					k,
 					{ Type: 'String', NoEcho: true }
 				])

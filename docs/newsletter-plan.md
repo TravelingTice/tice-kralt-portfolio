@@ -40,10 +40,19 @@ Publishing runs on demand. No recurring automatic send is enabled. The CLI must 
 
 ## Operations
 
-AWS uses the tice-weekly CloudFormation stack in Frankfurt. Generate the template with node newsletter/stack.mjs. Update that stack with CAPABILITY_IAM, preserving SignupKey, ReplyKey, Owner and OneClickUrl. OneClickUrl is the stack Endpoint output including its trailing slash. The stack retains the DynamoDB table. The verified SES domain, DNS, Cloudflare routing and Vercel variables are managed separately.
+AWS uses the tice-weekly CloudFormation stack in Frankfurt. Generate the template with node newsletter/stack.mjs. Update that stack with CAPABILITY_IAM, preserving SignupKey, ReplyKey, Owner, ReadKey and OneClickUrl. OneClickUrl is the stack Endpoint output including its trailing slash. The stack retains the DynamoDB table. The verified SES domain, DNS, Cloudflare routing and Vercel variables are managed separately.
 
 Run npm ci in newsletter/replies, then npx wrangler deploy from that directory to update the Worker. Preserve ENDPOINT, DESTINATION and REPLY_KEY secrets. If forwarding breaks, change the existing info rule back to direct forwarding to its verified destination immediately. Do not remove the root MX records. Check Lambda error logs in CloudWatch and the activity log in Cloudflare Email Routing.
 
 Run node --test newsletter/render.test.mjs newsletter/replies/index.test.js from the repository root. Check the form with Playwright MCP on desktop and mobile. Test bounces and complaints only with the SES mailbox simulator.
 
 [SES à la carte pricing](https://aws.amazon.com/ses/pricing/) is $0.10 per 1,000 recipients before other infrastructure costs. At 1,000 readers and 52 issues per year, average outbound cost is about $0.43 per month.
+
+## Phone dashboard
+
+Open [Tice Kralt Admin](https://ticekralt.com/admin) in Safari on iPhone or Chrome on Android and choose Add to Home Screen or Install app from the browser menu. Open the installed app and sign in. It needs a connection to read live AWS data. No subscriber data is stored in the service worker cache. Use the sign-out icon on shared devices.
+
+- Vercel production holds ADMIN_PASSWORD, NEWSLETTER_READ_KEY and NEWSLETTER_URL. To change the password, set ADMIN_PASSWORD to a unique random value of at least 16 characters, redeploy production and update the local copy. Existing session signatures on the new deployment stop working. Sign-ins use a seven-day HTTP-only cookie and allow ten attempts per IP per 15-minute window.
+- The dashboard calls the Lambda /dashboard endpoint from the server with a separate key. Preserve the ReadKey CloudFormation parameter on stack updates. Rotating it requires changing NEWSLETTER_READ_KEY in Vercel too. For local dashboard-only development, ADMIN_ENDPOINT can point to the Lambda function URL without enabling signup. Keep local secrets in .env.local.
+- Each chart groups currently active subscribers by confirmation date in Jakarta. Welcome email events include repeat sends. The list is read-only. For a large audience, replace the current full query and client-side pagination with server-side pages and daily rollups.
+- For future page views, enable the Google Analytics Data API in Google Cloud, grant a service account Viewer access to the existing GA4 property and configure the numeric property ID and server-side credentials. The public measurement ID is for event collection. Use [runReport](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/properties/runReport) for screenPageViews grouped by date and pagePath. Filter to the public hostname and exclude /admin. Keep Google credentials and API requests on the server and cache aggregate results briefly. This integration is not enabled yet.
