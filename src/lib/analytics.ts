@@ -48,7 +48,6 @@ export function startAnalytics() {
 	enabled = true
 	window.dataLayer ??= []
 	gtag('consent', 'default', {
-		analytics_storage: 'granted',
 		ad_storage: 'denied',
 		ad_user_data: 'denied',
 		ad_personalization: 'denied'
