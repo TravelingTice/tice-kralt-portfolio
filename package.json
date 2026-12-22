@@ -42,6 +42,7 @@
 	"dependencies": {
 		"@resvg/resvg-js": "^2.6.2",
 		"@types/three": "^0.174.0",
+		"google-auth-library": "^10.9.1",
 		"postmark": "^4.0.5",
 		"satori": "^0.63.2",
 		"satori-html": "^0.3.2",

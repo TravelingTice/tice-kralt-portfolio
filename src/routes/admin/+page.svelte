@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Traffic from './Traffic.svelte'
 	import { onMount } from 'svelte'
 	import { invalidateAll } from '$app/navigation'
 	import {
@@ -13,6 +14,7 @@
 	let { data, form } = $props()
 	let query = $state('')
 	let phase = $state('all')
+	let view = $state('Newsletter')
 	let refreshing = $state(false)
 	let days = $state(7)
 	let page = $state(1)
@@ -150,7 +152,27 @@
 				</form>
 			</div>
 		</header>
-		{#if dashboard}
+		<nav aria-label="Dashboard" class="border-line flex gap-6 border-b">
+			{#each ['Newsletter', 'Website'] as name (name)}
+				<button
+					class="text-muted hover:text-ink aria-pressed:border-accent aria-pressed:text-accent cursor-pointer border-b-2 border-transparent py-4 text-sm font-medium"
+					aria-pressed={view === name}
+					onclick={() => (view = name)}>{name}</button
+				>
+			{/each}
+		</nav>
+		{#if view === 'Website'}
+			{#if data.website}
+				<Traffic report={data.website} />
+			{:else}
+				<p class="mt-10" role="alert">
+					Google Analytics data is unavailable. <button
+						class="text-accent underline"
+						onclick={refresh}>Try again</button
+					>
+				</p>
+			{/if}
+		{:else if dashboard}
 			{@const mail = dashboard.welcome}
 			<section class="pt-8">
 				<div class="flex flex-wrap items-baseline justify-between gap-2">

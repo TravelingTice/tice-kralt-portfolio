@@ -1,3 +1,4 @@
+import { traffic } from '$lib/server/traffic'
 import { env } from '$env/dynamic/private'
 import { dev } from '$app/environment'
 import { fail, redirect } from '@sveltejs/kit'
@@ -92,14 +93,15 @@ export const load: PageServerLoad = async ({ cookies, setHeaders }) => {
 	})
 	if (!(await valid(cookies.get(cookie))))
 		return { loggedIn: false, configured: configured() }
-	try {
-		const response = await backend({})
-		if (response.ok)
-			return { loggedIn: true, dashboard: (await response.json()) as Dashboard }
-	} catch {
-		/* Keep the login valid during temporary outages. */
-	}
-	return { loggedIn: true, dashboard: null }
+	const [dashboard, website] = await Promise.all([
+		backend({})
+			.then(async (response) =>
+				response.ok ? ((await response.json()) as Dashboard) : null
+			)
+			.catch(() => null),
+		traffic()
+	])
+	return { loggedIn: true, dashboard, website }
 }
 
 export const actions: Actions = {
