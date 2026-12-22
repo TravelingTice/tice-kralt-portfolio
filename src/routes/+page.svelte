@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Weekly from '$lib/components/Weekly.svelte'
 	import { track } from '$lib/analytics'
 	import BrandIcon from '$lib/components/BrandIcon.svelte'
 	import ProjectRow from '$lib/components/ProjectRow.svelte'
@@ -81,7 +82,7 @@
 ></div>
 
 <div class="mx-auto w-full max-w-2xl px-5">
-	<section class="pt-14 pb-16 md:pt-24">
+	<section class="pt-14 pb-12 md:pt-24">
 		<div class="flex items-end gap-5 md:gap-7">
 			<h1
 				class="font-display to-ink/80 -mt-[0.12em] bg-gradient-to-b from-white bg-clip-text pt-[0.12em] pr-[0.06em] pb-2 text-[clamp(5.5rem,22vw,10rem)] leading-[0.85] font-bold tracking-[-0.01em] text-transparent"
@@ -139,6 +140,8 @@
 			{/each}
 		</ul>
 	</section>
+
+	<Weekly />
 
 	<section id="startups" class="mb-20 scroll-mt-20">
 		<div

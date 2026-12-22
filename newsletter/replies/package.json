@@ -1,0 +1,7 @@
+{
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"postal-mime": "^4.2.2"
+	}
+}
