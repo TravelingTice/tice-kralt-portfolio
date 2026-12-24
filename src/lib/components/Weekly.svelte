@@ -1,10 +1,69 @@
 <script lang="ts">
+	import { env } from '$env/dynamic/public'
+
+	type Turnstile = {
+		render: (element: HTMLElement, options: Record<string, unknown>) => string
+		remove: (id: string) => void
+		reset: (id: string) => void
+	}
+	let verified = $state(false)
+	let failed = $state(false)
+	let reset: (() => void) | undefined
+
+	function challenge(element: HTMLElement) {
+		const browser = window as Window & { turnstile?: Turnstile }
+		const script = document.createElement('script')
+		let id: string | undefined
+		function render() {
+			if (!browser.turnstile) return
+			id = browser.turnstile.render(element, {
+				sitekey: env.PUBLIC_TURNSTILE_SITE_KEY,
+				action: 'newsletter',
+				size: 'flexible',
+				theme: 'dark',
+				callback: () => {
+					verified = true
+					failed = false
+				},
+				'expired-callback': () => {
+					verified = false
+				},
+				'error-callback': () => {
+					verified = false
+					failed = true
+				}
+			})
+			reset = () => {
+				verified = false
+				if (id) browser.turnstile?.reset(id)
+			}
+		}
+		if (!env.PUBLIC_TURNSTILE_SITE_KEY) failed = true
+		else if (browser.turnstile) render()
+		else {
+			script.src =
+				'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+			script.onload = render
+			script.onerror = () => {
+				failed = true
+			}
+			document.head.append(script)
+		}
+		return {
+			destroy() {
+				script.onload = script.onerror = null
+				script.remove()
+				if (id) browser.turnstile?.remove(id)
+			}
+		}
+	}
+
 	let status = $state<'idle' | 'busy' | 'sent' | 'error'>('idle')
 	async function signup(
 		event: SubmitEvent & { currentTarget: HTMLFormElement }
 	) {
 		event.preventDefault()
-		if (status === 'busy') return
+		if (!verified || status === 'busy') return
 		const form = event.currentTarget
 		status = 'busy'
 		try {
@@ -16,6 +75,7 @@
 		} catch {
 			status = 'error'
 		}
+		if (status === 'error') reset?.()
 	}
 </script>
 
@@ -68,9 +128,15 @@
 			/>
 			<button
 				class="bg-accent text-paper flex-auto cursor-pointer rounded-lg px-5 py-3 font-semibold transition-colors hover:bg-[#94cdfa] disabled:opacity-70 sm:flex-none"
-				disabled={status === 'busy'}
+				disabled={!verified || status === 'busy'}
 				>{status === 'busy' ? 'Sending…' : 'Subscribe'}</button
 			>
+			<div class="w-full" use:challenge></div>
+			{#if failed}
+				<p role="alert" class="text-sm text-red-300">
+					Verification failed. Allow Cloudflare challenges and reload the page.
+				</p>
+			{/if}
 		</form>
 		{#if status === 'error'}<p role="alert" class="mt-3 text-sm text-red-300">
 				Couldn’t send the email. Check your address and try again later.
